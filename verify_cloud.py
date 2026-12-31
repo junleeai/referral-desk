@@ -84,10 +84,10 @@ def run():
                 app.page.set_viewport_size({"width": width, "height": height})
                 layout(app)
             print("Operations, evaluation and explorer passed", width)
-        for app in apps:
-            app.page.set_viewport_size({"width": 1500, "height": 920})
-            if button(app, "Expand sidebar").is_visible():
-                button(app, "Expand sidebar").click()
+        # On desktop Streamlit automatically restores the sidebar after resize.
+        # Wait for the navigation target instead of clicking a transient toggle.
+        a.page.bring_to_front()
+        a.page.set_viewport_size({"width": 1500, "height": 920})
         navigate(a, "Executive Overview")
         a.get_by_text("7,005", exact=True).first.wait_for()
         download(a, snapshot[snapshot.Clinic == "Clinic D"])
