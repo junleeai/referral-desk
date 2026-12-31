@@ -4,6 +4,10 @@
 
 > **Synthetic data only.** This independent portfolio project has no live Epic connection, employer deployment or measured impact on costs or patient outcomes.
 
+**[Open the live ReferralDesk demo](https://referral-desk.streamlit.app/)** · Read-only · No sign-in required
+
+Select a clinic in **Clinic Operations** to see its workload. Then open **Workflow Evaluation** and compare Moderate with Outage. If the demo is asleep, wake it and allow time for startup.
+
 **Which referrals need follow-up, and can staff trust the list when updates stop?**
 
 ReferralDesk explores referral follow-up across four fictional clinics. The read-only demo shows where work accumulates, compares documentation gaps and tests how a synchronization outage changes the reliability of a follow-up list. A separate local workspace simulates staff actions and EHR ingestion.

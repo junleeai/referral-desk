@@ -36,8 +36,14 @@ Run `python -B verify_public.py` in the minimal environment. This checks the CSV
 
 For browser verification, use a test environment with the public requirements, requirements-browser.txt and local Chrome. Run `python -B verify_public_browser.py`. The test launches a loopback server and three independent Chrome contexts. It checks distinct downloads for separate selections, resets, responsive layouts and browser errors. It samples server RSS with ps. Reported memory excludes browser processes. These checks are a small concurrency exercise, not a capacity guarantee.
 
-## Deployment checklist for a future approved release
+## Hosted verification
 
-Use the repository root [dependency file](../requirements.txt), select Python 3.14 in [Community Cloud settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and choose public_app.py. Leave secrets empty. Check the [dependency advisory](DEPENDENCIES.md), rerun tests in Linux CI and review dependency changes before hosting. Test the actual hosting environment separately, including startup after sleep, memory and download limits. See [Community Cloud dependency handling](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
+[Open the public app](https://referral-desk.streamlit.app/). It runs from the main branch of junleeai/referral-desk on Streamlit Community Cloud. Visitors can use it without a Streamlit account. If it is sleeping, use the wake control before testing.
+
+With Chrome and the browser test dependencies above, run `python -B verify_cloud.py` from the repository root. This optional test contacts the live service, starts three fresh browser contexts and compares filtered exports with local synthetic inputs. It checks all four views at desktop, tablet and phone widths. Timing starts at navigation and ends when the total and two charts are visible. It includes network and browser delays. The test makes no changes to the deployment. Keep the offline checks separate so CI does not depend on cloud availability.
+
+## Deployment configuration
+
+Use the repository root [dependency file](../requirements.txt), select Python 3.14 in [Community Cloud settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and choose public_app.py. Leave secrets empty. Check the [dependency advisory](DEPENDENCIES.md), rerun tests in Linux CI and review dependency changes before hosting. Repeat hosted checks after changes. Three browser contexts cannot establish capacity or guarantee wake times. See [Community Cloud dependency handling](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
 
 The read-only boundary protects the demonstration data. It does not provide production access control, protect an unrelated writable app launched separately, guarantee service availability or prevent visitors from saving public synthetic CSVs. The data cannot establish real clinical outcomes, staffing performance or savings.
