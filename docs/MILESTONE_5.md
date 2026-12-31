@@ -6,10 +6,10 @@ Jun Lee supplied the four-clinic problem, operational priorities and acceptance 
 
 ## Reproduction
 
-From referral-desk, use the [Milestone 4 setup](MILESTONE_4.md) and run
+From referral-desk, use the [Milestone 4 setup](MILESTONE_4.md) and the [plotting environment](../START_HERE.md#full-verification). In the activated application environment run
 
 ```bash
-.venv/bin/python -u verify_milestone_5.py
+python -u verify_milestone_5.py --pg-bin "$(pg_config --bindir)" --plot-python .venv/plots/bin/python
 ```
 
 This includes the complete previous verification. For a faster repeat after it passes, append `--study-only`. The comparison itself runs locally against SQLite and the simulated loopback HTTP API. The previous suite exercises both SQLite and temporary PostgreSQL. No configured database or remote service is required. Verification requires Python assertions enabled.

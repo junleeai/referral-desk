@@ -101,7 +101,7 @@ python -m streamlit run app.py --server.address 127.0.0.1
 
 Preparation rebuilds the fixed synthetic benchmark and controlled studies locally. Skip that command on subsequent launches. Open the local address printed by Streamlit and select **Analytics → Executive Overview** in the sidebar. The editable worklist and the fixed benchmark are independent. Stop with Ctrl+C. The demo retains changes in `referrals.db`. Run `python scale_demo.py` for the isolated large demo.
 
-**Reproduce the evidence.** Run `python3 verify_baseline.py` without installing packages to check the original snapshots. For the full study, follow the [tool setup and verification guide](START_HERE.md#full-verification), then run `python -u verify_milestone_5.py` in the configured project environment.
+**Reproduce the evidence.** Run `python3 verify_baseline.py` without installing packages to check the original snapshots. For the full study, follow the [full verification guide](START_HERE.md#full-verification) to rebuild the SQL models, workflow study and dashboard inputs.
 
 ## Repository map
 

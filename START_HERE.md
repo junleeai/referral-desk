@@ -67,15 +67,19 @@ Use the activated application environment and a non-root account on Unix. The fu
 1. Install the browser dependency with `python -m pip install -r requirements-browser.txt`. Local Chrome must be installed.
 2. Provide PostgreSQL server tools including initdb and pg_ctl. The existing project workstation uses a local pgserver tool directory under .venv/pg-tools. For a standalone installation use the explicit path below.
 3. Create a separate dbt environment as described in the [analytics setup](docs/MILESTONE_4.md#local-reproduction). It must provide .venv/bi/bin/dbt.
-4. The [study verifier](docs/MILESTONE_5.md#reproduction) needs a Python interpreter with NumPy, pandas and Matplotlib, with an optional separately supplied Node runtime and @oai/artifact-tool for the Excel example. Use `--plot-python` and `--node-root` for alternate locations. Without that workbook dependency use the individual checks below.
+4. Use the separate [plotting environment](requirements-plots.txt) below for the [study figures](docs/MILESTONE_5.md#reproduction). This keeps the report generator independent of the public app. The optional Excel example requires a separately supplied Node runtime and @oai/artifact-tool. Enable it by appending `--node-root` with the directory containing bin/node and node_modules.
 
-On the configured workstation run `python -u verify_milestone_5.py` for Milestones 1–5, followed by `python verify_dashboards.py --browser` with prepared data for the interactive dashboards. With standalone server tools and the other dependencies available, use
+With PostgreSQL tools on your path, run these commands from the project root in the active local application environment.
 
 ```bash
-python -u verify_milestone_5.py --pg-bin "$(pg_config --bindir)"
+python3.14 -m venv .venv/plots
+.venv/plots/bin/python -m pip install -r requirements-plots.txt
+python -u verify_milestone_5.py --pg-bin "$(pg_config --bindir)" --plot-python .venv/plots/bin/python
+python prepare_dashboards.py
+python verify_dashboards.py --browser
 ```
 
-Only use outputs from a completed PASS run. The verifier prints new local directories. The bi-… folder contains baseline/dashboard.html and baseline/target/static_index.html for offline reporting and dbt lineage. The study-… folder contains experimental CSVs and figures. The matching outputs/study-… folder contains Tracker.xlsx. Measurements vary across machines. The [comparison table](docs/WORKFLOW_COMPARISON.md) excludes timing.
+Only use outputs from a completed PASS run. The verifier prints new local directories. The bi-… folder contains baseline/dashboard.html and baseline/target/static_index.html for offline reporting and dbt lineage. The study-… folder contains experimental CSVs and figures. When enabled, the example workbook appears in outputs/study-…/Tracker.xlsx. Measurements vary across machines. The [comparison table](docs/WORKFLOW_COMPARISON.md) excludes timing.
 
 ### Individual checks
 
@@ -87,6 +91,6 @@ Only use outputs from a completed PASS run. The verifier prints new local direct
 | [API and recovery](docs/MILESTONE_2.md) | `python verify_milestone_2.py --pg-bin "$(pg_config --bindir)"` |
 | [Application and Chrome](docs/MILESTONE_3.md) | `python verify_milestone_3.py --browser --pg-bin "$(pg_config --bindir)"` |
 | [Reporting](docs/MILESTONE_4.md) | `python verify_milestone_4.py --analytics-only --pg-bin "$(pg_config --bindir)"` |
-| [Controlled comparison](docs/MILESTONE_5.md) | `python verify_milestone_5.py --study-only` |
+| [Controlled comparison](docs/MILESTONE_5.md) | `python verify_milestone_5.py --study-only --plot-python .venv/plots/bin/python` |
 
 For a disposable UI smoke test run `python check_ui.py`. For database parity alone run `python verify_postgres.py --bin "$(pg_config --bindir)"`. The API and application verifiers support SQLite alone when the PostgreSQL argument is omitted. Add `--screenshots generated/captures` with a new directory to the application command to retain local browser captures.
