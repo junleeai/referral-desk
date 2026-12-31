@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReferralDesk • Management reporting</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#142f46;font:15px/1.45 system-ui;font-variant-numeric:tabular-nums}
+header{background:#102e46;color:white}
+main,header div{max-width:1260px;margin:auto;padding:0 32px}
+header div,nav,form,.row,.heading{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header div{padding-block:19px;font-weight:650;font-size:19px}
+small{font-size:13px;font-weight:500;color:#50657a}
+header small{color:#c3d6e5}
+aside{margin-left:auto;background:#25495b;padding:6px 12px;border-radius:6px;font-size:13px;color:#a6f1dc}
+nav{border-bottom:1px solid #cbd6de;gap:28px}
+button,input,select{font:inherit;color:inherit;cursor:pointer}
+button{border:none;background:none;padding:17px 0;font-weight:600;color:#50657a;border-bottom:3px solid transparent}
+button[aria-pressed=true]{color:#056e66;border-color:#067a70}
+.heading{justify-content:space-between;margin:24px 0 16px}
+h1,h2,p{margin:0}
+h1{font-size:30px;letter-spacing:-.8px}
+h2{font-size:18px;margin-bottom:4px}
+form{gap:12px;align-items:end}
+label{font-weight:600;font-size:13px;color:#496076}
+select,input{display:block;color:#19354b;border:1px solid #bbcbd6;border-radius:6px;background:white;padding:7px;margin-top:4px;height:36px;font-weight:500}
+form button{padding:7px;color:#056e66}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}
+article{background:white;border:1px solid #dbe4eb;border-radius:12px;padding:20px;box-shadow:0 2px 3px #142f4606}
+strong{display:block;font-size:32px;letter-spacing:-1px;margin:4px 0}
+.chart{grid-column:span 2;padding:22px 24px}
+.row{display:grid;grid-template-columns:124px 1fr 78px;gap:10px;margin-top:18px;font-size:14px}
+.row b{text-align:right}
+.track{background:#edf2f6;border-radius:3px}
+i{display:block;height:16px;background:#08776f;border-radius:3px}
+.chart:nth-child(even) i{background:#3467a0}
+.wide{grid-column:1/-1;overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:8px;font-size:14px}
+td,th{text-align:right;padding:8px;border-top:1px solid #e3eaf0}
+th{color:#4d6274;font-weight:550}
+tr>:first-child{text-align:left}
+footer{padding-bottom:20px;color:#50657a;font-size:13px}
+.weeks{display:flex;gap:8px;margin-top:12px;min-width:550px}
+.week{flex:1;text-align:center;font-size:13px;align-self:end}
+.week i{margin:4px auto;max-width:68px}
+@media(max-width:980px){section{grid-template-columns:repeat(2,1fr)}main,header div{padding-inline:14px}nav{gap:12px}nav button{padding:9px 0;font-size:13px}}
+@media(max-width:520px){section{gap:8px}article,.chart{padding:12px}strong{font-size:24px}.row{grid-template-columns:108px 1fr 65px;font-size:13px}aside{margin:0}}
+</style>
+<header><div>ReferralDesk <small>Management reporting</small><aside>Synthetic data &nbsp; / &nbsp; 11 Oct 2026 baseline</aside></div></header>
+<main><nav aria-label="Reports"></nav>
+<div class="heading"><h1></h1><form>
+<label>Clinic<select id="clinic"></select></label><label>Specialty<select id="specialty"></select></label>
+<label>Created from<input id="start" type="date"></label><label>Through<input id="end" type="date"></label>
+<button type="reset">Reset</button></form></div>
+<section aria-live="polite"></section>
+<footer>Current status by creation cohort · Dates inclusive · Check date fixed at 11 Oct 2026 · A dash indicates no denominator · Local prototype</footer>
+</main>
+<script>
+const data=__ROWS__;
+const $=s=>document.querySelector(s), names=['Executive overview','Referral operations','Data quality','Clinic performance'];
+let tab=0;
+names.forEach((name,index)=>{
+ const button=document.createElement('button');
+ button.textContent=name;button.onclick=()=>{tab=index;render()};$('nav').append(button)
+});
+['clinic','specialty'].forEach(key=>{
+ const menu=$('#'+key);
+ menu.add(new Option('All '+(key==='clinic'?'clinics':'specialties'),''));
+ [...new Set(data.map(d=>d[key]))].sort().forEach(x=>menu.add(new Option(x,x)));
+});
+const dates=data.map(d=>d.created_date).sort();
+for(const el of document.querySelectorAll('input')){
+ el.min=dates[0];el.max=dates.at(-1);el.defaultValue=el.id==='start'?el.min:el.max
+}
+const fmt=x=>x.toLocaleString('en-US'), pct=(n,d)=>d?(100*n/d).toFixed(2)+'%':'—';
+function stats(rows){
+ const s={total:rows.length};
+ for(const k of ['pending','scheduled','completed','cancelled','overdue','today','flagged','documents','duplicates','missing_id','missing_code','contacts']){
+  s[k]=rows.reduce((a,r)=>a+r[k],0)
+ }
+ s.days=rows.reduce((a,r)=>a+r.pending*r.age_days,0);
+ s.due=s.overdue+s.today;
+ return s
+}
+const group=(rows,key)=>[...new Set(rows.map(r=>r[key]))].sort().map(v=>[v,stats(rows.filter(r=>r[key]===v))]);
+const card=(label,value,hint)=>'<article title="'+label+' · '+hint+'">'+label+'<strong>'+value+'</strong><small>'+hint+'</small></article>';
+function bars(title,subtitle,items,rate=false){
+ const max=rate?1:Math.max(1,...items.map(x=>x[1]));
+ return '<article class="chart"><h2>'+title+'</h2><small>'+subtitle+'</small>'+items.map(([label,n,d])=>{
+ const text=rate?pct(n,d):fmt(n), width=rate?(d?n/d:0):n/max;
+ return '<div class="row" title="'+label+' · '+fmt(n)+(rate?' of '+fmt(d):'')+' · '+subtitle+'"><span>'+label+'</span><div class="track"><i style="width:'+100*width+'%"></i></div><b>'+text+'</b></div>'
+ }).join('')+'</article>'
+}
+function matrix(groups,heading,quality){
+ const headers=quality?['Records','Documents','Code','Patient ID','Candidates','Any flag','Flag rate']:['Records','Pending','Overdue','Due today','Overdue %','30+ days¹','Flag rate'];
+ return '<article class="wide"><h2>'+heading+'</h2><small>'+(quality?'Missing fields and duplicate candidates overlap. Any flag counts each referral once.':'Overdue % uses pending referrals. ¹ Pending at least 30 days old. Flag rate uses all referrals.')+'</small><table><thead><tr><th>Group</th>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+groups.map(([key,s])=>'<tr><th scope="row">'+key+'</th>'+ (quality?[s.total,s.documents,s.missing_code,s.missing_id,s.duplicates,s.flagged,pct(s.flagged,s.total)]:[s.total,s.pending,s.overdue,s.today,pct(s.overdue,s.pending),s.old,pct(s.flagged,s.total)]).map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></article>'
+}
+function render(){
+ $('h1').textContent=names[tab];
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+ const rows=data.filter(r=>['clinic','specialty'].every(k=>!$('#'+k).value||$('#'+k).value===r[k])&&r.created_date>=$('#start').value&&(!$('#end').value||r.created_date<=$('#end').value));
+ const panel=$('section');
+ if(!rows.length){panel.innerHTML='<article class="wide">No matching referrals. Check the creation range or reset filters.</article>';return}
+ const s=stats(rows), clinics=group(rows,'clinic'), specialties=group(rows,'specialty');
+ for(const [k,v] of [...clinics,...specialties])v.old=rows.filter(r=>(r.clinic===k||r.specialty===k)&&r.pending&&r.age_days>=30).length;
+ const count=card('Referrals',fmt(s.total),'All current records'),pending=card('Pending',fmt(s.pending),pct(s.pending,s.total)+' of referrals'),
+ late=card('Overdue',fmt(s.overdue),pct(s.overdue,s.pending)+' of pending'),issues=card('Any quality flag',fmt(s.flagged),pct(s.flagged,s.total)+' of referrals'),
+ pressure=bars('Overdue share by clinic','Overdue / pending · 0 to 100%',clinics.map(([k,v])=>[k,v.overdue,v.pending]),true);
+ let html;
+ if(tab===0){
+ const weeks=group(rows,'week_start'),max=Math.max(...weeks.map(x=>x[1].total));
+ html=count+pending+card('Completed',pct(s.completed,s.total),fmt(s.completed)+' of all referrals')+late+
+ bars('Current status','Referral count · all statuses',['Pending','Scheduled','Completed','Cancelled'].map(k=>[k,s[k.toLowerCase()]]))+pressure+
+ '<article class="wide"><h2>Referrals by creation week</h2><small>Monday start · First and last weeks may be partial. Synthetic sampling windows vary by clinic.</small><div class="weeks">'+weeks.map(([k,v])=>'<div class="week" title="Week of '+k+' · '+fmt(v.total)+' created">'+fmt(v.total)+'<i style="height:'+78*v.total/max+'px"></i>'+k.slice(5)+'</div>').join('')+'</div></article>'
+ }else if(tab===1){
+ html=pending+late+card('Due today',fmt(s.today),'Excluded from overdue')+card('Mean pending age',s.pending?(s.days/s.pending).toFixed(1)+' d':'—','Calendar days since creation')+
+ bars('Pending by age','Days since creation · count',['0–6','7–13','14–29','30+'].map(b=>[b,rows.filter(r=>r.pending&&r.age_band===b).length]))+
+ bars('Pending by specialty','Current backlog · count',specialties.map(([k,v])=>[k,v.pending]))+matrix(specialties,'Specialty work queues',false)
+ }else if(tab===2){
+ html=count+issues+card('Missing documents',fmt(s.documents),pct(s.documents,s.total)+' of referrals')+card('Duplicate candidates',fmt(s.duplicates),'Flagged rows, both sides')+
+ bars('Flag reasons','Counts overlap · keep candidates in totals',[['Documents',s.documents],['Diagnosis code',s.missing_code],['Patient ID',s.missing_id],['Duplicates',s.duplicates]])+
+ bars('Quality flags by clinic','Any flag / referrals · 0 to 100%',clinics.map(([k,v])=>[k,v.flagged,v.total]),true)+matrix(clinics,'Quality review workload',true)
+ }else{
+ html=count+pending+late+issues+bars('Overdue volume by clinic','Pending past due · count',clinics.map(([k,v])=>[k,v.overdue]))+pressure+matrix(clinics,'Clinic work queues',false)
+ }
+ panel.innerHTML=html
+}
+$('form').onchange=render;$('form').onreset=()=>setTimeout(render,0);$('form').onsubmit=e=>e.preventDefault();render()
+</script></html>

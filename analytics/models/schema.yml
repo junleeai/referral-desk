@@ -1,0 +1,134 @@
+version: 2
+models:
+  - name: stg_referrals
+    description: Current typed worklist with presence flags in place of patient and diagnosis identifiers.
+  - name: stg_events
+    description: Delivery envelopes with trusted receipt times. Untrusted source metadata remains text.
+  - name: int_queue
+    description: Applies seven-day default or latest staff override to pending cases only.
+  - name: fact_referrals
+    description: One row per current referral. Issue indicators overlap. Flagged is their union.
+    columns:
+      - {name: referral_id, data_tests: [unique, not_null]}
+      - name: clinic_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_clinic')", field: clinic_id}
+      - name: specialty
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_specialty')", field: specialty}
+      - name: status
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_referral_status')", field: status}
+      - name: created_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('dim_date')", field: created_date}
+      - {name: source_time, data_tests: [not_null]}
+      - {name: check_date, data_tests: [not_null]}
+      - {name: flagged, data_tests: [not_null]}
+      - {name: age_days, description: Calendar days from creation to check date for all statuses.}
+      - {name: overdue, description: Pending with due date strictly before check date.}
+      - {name: today, description: Pending due on the check date.}
+  - name: fact_followups
+    description: One staff contact per action including legacy contacts without outcomes.
+    columns:
+      - {name: action_id, data_tests: [unique, not_null]}
+      - {name: action_time, data_tests: [not_null]}
+      - name: referral_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "ref('fact_referrals')", field: referral_id}
+  - name: fact_synchronization_events
+    description: One row per delivery. Rejected messages have no trusted referral link.
+    columns:
+      - {name: position_id, data_tests: [unique, not_null]}
+      - {name: received_time, data_tests: [not_null]}
+      - name: run_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: "source('desk','ehr_runs')", field: run_id}
+      - name: outcome
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [inserted, updated, unchanged, stale, rejected]}
+  - name: fact_quality_reviews
+    description: One revision per reviewed item version. Only latest revisions contribute to resolution.
+    columns:
+      - {name: revision, data_tests: [not_null]}
+      - name: referral_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('fact_referrals')", field: referral_id}
+      - name: position_id
+        data_tests:
+          - relationships:
+              arguments: {to: "ref('fact_synchronization_events')", field: position_id}
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Open, Under review, Resolved, Dismissed]}
+  - name: mart_operations
+    description: Dashboard detail with one current referral and preaggregated contact count per row.
+    columns:
+      - {name: referral_id, data_tests: [unique, not_null]}
+      - {name: contacts, data_tests: [not_null]}
+  - name: dim_clinic
+    description: Registered clinic with display label.
+    columns:
+      - {name: clinic_id, data_tests: [unique, not_null]}
+  - name: dim_date
+    description: Continuous creation calendar through check day with Monday weeks.
+    columns:
+      - {name: created_date, data_tests: [unique, not_null]}
+  - name: dim_specialty
+    description: Observed destination specialty.
+    columns:
+      - {name: specialty, data_tests: [unique, not_null]}
+  - name: dim_referral_status
+    description: Allowed workflow status.
+    columns:
+      - {name: status, data_tests: [unique, not_null]}
+  - name: mart_clinic
+    description: Current volume and overlapping quality indicators by clinic.
+    columns:
+      - {name: clinic, data_tests: [unique, not_null]}
+  - name: mart_specialty
+    description: Destination workload and pending age totals.
+    columns:
+      - {name: specialty, data_tests: [unique, not_null]}
+  - name: mart_aging
+    description: Current workload by calendar age band.
+    columns:
+      - {name: age_band, data_tests: [unique, not_null]}
+  - name: mart_creation
+    description: Observed intake cohorts with current outcomes.
+    columns:
+      - {name: created_date, data_tests: [unique, not_null]}
+  - name: mart_executive
+    description: Single current snapshot totals.
+    columns:
+      - {name: check_date, data_tests: [unique, not_null]}
+  - name: mart_reviews
+    description: Reviewed item versions and resolved subset by review type.
+    columns:
+      - {name: kind, data_tests: [unique, not_null]}
+  - name: mart_sync
+    description: Delivery audit totals and retries including empty polls.
+    columns:
+      - {name: run_id, data_tests: [unique, not_null]}
+  - name: mart_followups
+    description: Contacts and distinct referrals per UTC activity day and outcome. Distinct counts are nonadditive.
+    columns:
+      - {name: action_date, data_tests: [not_null]}
+      - {name: outcome, data_tests: [not_null]}

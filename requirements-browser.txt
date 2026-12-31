@@ -1,0 +1,2 @@
+# Optional UI verification using an installed Chrome browser
+playwright==1.66.1

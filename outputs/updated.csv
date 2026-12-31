@@ -1,0 +1,14 @@
+referral_id,patient_id,clinic_id,specialty,diagnosis_code,created_date,status,documents_complete,updated_at_utc,actor,note,next_contact,possible_duplicate,issues,due_date,due,as_of
+REF005,P105,Clinic_A,Neurology,G43.909,2026-10-04,Pending,yes,2026-10-04T15:00:00Z,,,,1,Possible duplicate,2026-10-11,True,2026-10-11
+REF006,P105,Clinic_A,Neurology,G43.909,2026-10-04,Pending,yes,2026-10-04T15:03:00Z,,,,1,Possible duplicate,2026-10-11,True,2026-10-11
+REF003,P103,Clinic_C,Dermatology,L30.9,2026-10-02,Pending,yes,2026-10-11T09:03:00Z,,,,0,,2026-10-09,True,2026-10-11
+REF008,P106,Clinic_B,Cardiology,,2026-10-06,Pending,yes,2026-10-06T16:00:00Z,,,,0,Missing code,2026-10-13,False,2026-10-11
+REF010,P110,Clinic_D,Neurology,G43.909,2026-10-07,Pending,no,2026-10-11T09:05:00Z,,,,0,Missing documents,2026-10-14,False,2026-10-11
+REF001,P101,Clinic_A,Cardiology,I10,2026-10-01,Scheduled,yes,2026-10-11T09:00:00Z,,,,0,,,False,2026-10-11
+REF002,P102,Clinic_B,Neurology,G43.909,2026-10-01,Scheduled,yes,2026-10-03T17:00:00Z,,,,0,,,False,2026-10-11
+REF004,P104,Clinic_D,Orthopedics,M25.561,2026-10-02,Completed,yes,2026-10-10T16:30:00Z,,,,0,,,False,2026-10-11
+REF007,P101,Clinic_A,Dermatology,L30.9,2026-10-05,Scheduled,yes,2026-10-08T19:00:00Z,,,,0,,,False,2026-10-11
+REF009,P107,Clinic_C,Orthopedics,M25.561,2026-10-06,Cancelled,yes,2026-10-07T17:10:00Z,,,,0,,,False,2026-10-11
+REF011,P108,Clinic_B,Dermatology,L30.9,2026-10-08,Pending,yes,2026-10-08T13:00:00Z,,,,0,,2026-10-15,False,2026-10-11
+REF012,P109,Clinic_C,Cardiology,I10,2026-10-09,Scheduled,yes,2026-10-10T20:00:00Z,,,,0,,,False,2026-10-11
+REF013,P111,Clinic_B,Cardiology,I10,2026-10-11,Pending,yes,2026-10-11T09:07:00Z,,,,0,,2026-10-18,False,2026-10-11

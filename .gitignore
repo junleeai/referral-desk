@@ -1,0 +1,82 @@
+# Benchmark runs, local imports and exports. Keep only the demo CSVs.
+generated/
+*.csv
+!/data/synthetic_referrals_01.csv
+!/data/updates.csv
+!/outputs/baseline.csv
+!/outputs/updated.csv
+
+# Local databases, SQLite sidecars and database dumps
+*.db*
+*.sqlite*
+*.duckdb*
+*.dump
+*.sql.gz
+pgdata/
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+.envrc
+.streamlit/secrets.toml
+secrets/
+secrets.*
+credentials/
+credentials.*
+client_secret*.json
+.pgpass
+.pg_service.conf
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Python environments, bytecode and caches
+.venv/
+venv/
+env/
+.virtualenv/
+.tox/
+.nox/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+
+# Temporary files, editor backups and local logs
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+*.log
+.DS_Store
+
+# Local dbt state
+profiles.yml
+.user.yml
+analytics/target/
+analytics/logs/
+analytics/dbt_packages/
+
+# Local evaluation workbooks
+/outputs/study-*/
+
+# Public synthetic releases are limited to these three compressed files.
+*.csv.gz
+!demo_data/ReferralSnapshot.csv.gz
+!demo_data/WorkflowRuns.csv.gz
+!demo_data/PairTrials.csv.gz
+*.bundle
+*.zip
+
+.venv-local/

@@ -1,0 +1,17 @@
+{
+  "PairTrials.csv.gz": {
+    "rows": 150,
+    "bytes_uncompressed": 3418,
+    "sha256_uncompressed": "4beb87abc1dd3d2d222afb2fbe3ba033aa9d47330e307e6f3494d62f769d033e"
+  },
+  "ReferralSnapshot.csv.gz": {
+    "rows": 50000,
+    "bytes_uncompressed": 4651958,
+    "sha256_uncompressed": "e6b5da316c5c2f39317effb80449dfc4af36ba6be8860f9a01b71a47cb078807"
+  },
+  "WorkflowRuns.csv.gz": {
+    "rows": 1080,
+    "bytes_uncompressed": 82097,
+    "sha256_uncompressed": "2c1aa63265798d2fa989a7ad8a36a079ba17961831d5161e605f60f9d2eba0a3"
+  }
+}

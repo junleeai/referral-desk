@@ -1,0 +1,22 @@
+version: 2
+sources:
+  - name: desk
+    schema: public
+    description: Synthetic operational schema. Read only during each frozen build.
+    tables:
+      - name: worklist
+        description: Current referrals with latest next contact and original same-day candidate rule.
+      - name: referrals
+        description: Independent current-state control totals.
+      - name: clinics
+        description: Registered clinic keys.
+      - name: actions
+        description: Staff contacts, including legacy records.
+      - name: contact_details
+        description: Optional workflow outcome per contact.
+      - name: review_history
+        description: Staff decisions for versioned flags and rejected deliveries.
+      - name: ehr_events
+        description: Delivery audit including rejected messages.
+      - name: ehr_runs
+        description: Poll attempts including empty runs.

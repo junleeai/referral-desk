@@ -1,0 +1,10 @@
+name: referral_bi
+version: '1.0'
+profile: referral_bi
+vars:
+  check_date: '2026-10-11'
+models:
+  referral_bi:
+    +materialized: table
+    staging:
+      +materialized: view

@@ -1,0 +1,5 @@
+referral_id,patient_id,clinic_id,specialty,diagnosis_code,created_date,status,documents_complete,updated_at_utc
+REF001,P101,Clinic_A,Cardiology,I10,2026-10-01,Scheduled,yes,2026-10-11T09:00:00Z
+REF003,P103,Clinic_C,Dermatology,L30.9,2026-10-02,Pending,yes,2026-10-11T09:03:00Z
+REF010,P110,Clinic_D,Neurology,G43.909,2026-10-07,Pending,no,2026-10-11T09:05:00Z
+REF013,P111,Clinic_B,Cardiology,I10,2026-10-11,Pending,yes,2026-10-11T09:07:00Z
