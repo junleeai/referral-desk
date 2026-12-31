@@ -22,7 +22,7 @@ def explore():
     clinic, status, flag = st.columns(3)
 
     def first_page():
-        st.session_state.pop("demo_page", None)
+        st.session_state.demo_page = 1
 
     options = ["All clinics", *sorted(frame.Clinic.unique())]
     c = clinic.selectbox(
@@ -43,8 +43,9 @@ def explore():
         frame = frame[frame["Quality Flag"] == 1]
 
     def reset():
-        for key in ("demo_clinic", "demo_status", "demo_quality", "demo_page"):
-            st.session_state.pop(key, None)
+        st.session_state.update(
+            demo_clinic=options[0], demo_status=states[0], demo_quality=False, demo_page=1
+        )
 
     st.button("Reset filters", on_click=reset)
     if frame.empty:

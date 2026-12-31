@@ -25,9 +25,9 @@ def source(name):
     return cached(name, (stat.st_mtime_ns, stat.st_size, stat.st_ino))
 
 
-def reset():
-    for key in FILTERS:
-        S.pop(key, None)
+def reset(bounds):
+    # Explicit values also clear the browser's persisted session widgets.
+    S.update(rd_clinics=[], rd_specialties=[], rd_dates=bounds)
 
 
 def pick_clinic(key):
@@ -195,7 +195,7 @@ def controls(all_rows):
         key=FILTERS[2],
         persist_state="session",
     )
-    button.button("Reset filters", on_click=reset, width="stretch", key="rd_reset")
+    button.button("Reset filters", on_click=reset, args=(bounds,), width="stretch", key="rd_reset")
     return d.cohort(all_rows, clinics, specialties, dates)
 
 

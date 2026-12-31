@@ -150,6 +150,11 @@ def run():
             a.locator(".rd-card").first.get_by_text("7,005", exact=True).wait_for()
             click(a, "Reset filters")
             a.locator(".rd-card").first.get_by_text("50,000", exact=True).wait_for()
+            click(a, "Explore referrals")
+            a.get_by_text("50,000 referrals", exact=False).first.wait_for()
+            click(a, "Executive Overview")
+            a.locator(".rd-card").first.get_by_text("50,000", exact=True).wait_for()
+            assert not a.get_by_role("button", name="Remove Clinic D").count()
             b.get_by_text("75.00%", exact=True).first.wait_for()
             c.get_by_text("18,112 referrals", exact=False).first.wait_for()
             for width, height in [(1500, 920), (834, 1112), (390, 844)]:
